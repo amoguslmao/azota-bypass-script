@@ -44,3 +44,16 @@ Làm xong các bước rồi thì tắt cái web hiện tại đi.
 
 ## Bước 3: Cài đặt script để bypass
 
+Bấm **[vào đây](https://github.com/amoguslmao/azota-bypass-script/raw/refs/heads/main/azota_bypass.user.js)** để cài đặt script.
+
+Sau khi bấm vào. Nó hiện ra trang web này. Bấm vào nút `Cài đặt` để cài đặt script
+
+![alt text](./images/install_script.png)
+
+## Bước 4 (Tùy chọn): Kiểm tra xem script đã được cài chưa
+
+Nếu muốn kiểm tra script đã được cài xong xuôi hay chưa thì vào trang Azota.
+
+Nếu thấy extenstion `Tampermonkey` hiện lên số `1` thì có nghĩa script đã chạy.
+
+![alt text](./images/check_script.png)

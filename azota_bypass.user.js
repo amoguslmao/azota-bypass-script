@@ -6,6 +6,8 @@
 // @author       amoguslmao.
 // @match        https://azota.vn/*
 // @icon         https://239114911.e.cdneverest.net/cdnazota/azt-assets/core-mod-assets/images/favicon.ico
+// @downloadURL  https://github.com/amoguslmao/azota-bypass-script/raw/refs/heads/main/azota_bypass.user.js
+// @updateURL    https://github.com/amoguslmao/azota-bypass-script/raw/refs/heads/main/azota_bypass.user.js
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
