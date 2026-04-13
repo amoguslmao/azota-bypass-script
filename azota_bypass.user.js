@@ -28,8 +28,8 @@
 			if (this.readyState !== 4) return;
 
 			const canAttemptExam = /^https?:\/\/aiapi\.azota\.vn\/ai\/api\/v1\/student-practice\/can-attempt-exam/;
-			const checkVipObject = /^https:\/\/azt-student-api\.azota\.vn\/api\/FrontVip\/CheckVipObject\?.*?\bobjectType=exam\b.*$/;
-			const mustViewAds = /^https:\/\/azt-student-api\.azota\.vn\/api\/FrontExam\/MustViewAds(\?.*)?$/;
+			const checkVipObject = /^https:\/\/azt-testbank-api\.azota\.vn\/api\/FrontVip\/CheckVipObject\?.*?\bobjectType=exam\b.*$/;
+			const mustViewAds = /^https:\/\/azt-testbank-api\.azota\.vn\/api\/FrontExam\/MustViewAds(\?.*)?$/;
 
 			if (canAttemptExam.test(this._url)) {
 				console.log(`✅ Catched the endpoint, overriding to can attempt exam...`);
