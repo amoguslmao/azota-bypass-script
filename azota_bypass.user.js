@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bypass Azota Exam
 // @namespace    http://tampermonkey.net/
-// @version      0.2
+// @version      0.3
 // @description  Bypass the access restrictions when taking tests on Azota. 
 // @author       amoguslmao.
 // @match        https://azota.vn/*
