@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Bypass Azota Exam
 // @namespace    http://tampermonkey.net/
-// @version      0.2
-// @description  Bypass the access restrictions when taking tests on Azota. 
+// @version      0.3
+// @description  Bypass the access restrictions when taking tests on Azota.
 // @author       amoguslmao.
 // @match        https://azota.vn/*
 // @icon         https://239114911.e.cdneverest.net/cdnazota/azt-assets/core-mod-assets/images/favicon.ico
