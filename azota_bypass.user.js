@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bypass Azota Exam
 // @namespace    http://tampermonkey.net/
-// @version      0.3
+// @version      0.4
 // @description  Bypass the access restrictions when taking tests on Azota.
 // @author       amoguslmao.
 // @match        https://azota.vn/*
@@ -13,81 +13,76 @@
 // ==/UserScript==
 
 (function () {
-	'use strict';
-	console.log(`Bypass Azota Exam is running...`);
+	"use strict";
+	console.log("Bypass Azota Exam is running...");
 
-	const origOpen = XMLHttpRequest.prototype.open;
-	XMLHttpRequest.prototype.open = function () {
-		this._url = arguments[1];
-		return origOpen.apply(this, arguments);
-	};
-
-	const origSend = XMLHttpRequest.prototype.send;
-	XMLHttpRequest.prototype.send = function () {
-		this.addEventListener('readystatechange', function () {
-			if (this.readyState !== 4) return;
-
-			const canAttemptExam = /^https?:\/\/aiapi\.azota\.vn\/ai\/api\/v1\/student-practice\/can-attempt-exam/;
-			const checkVipObject = /^https:\/\/azt-testbank-api\.azota\.vn\/api\/FrontVip\/CheckVipObject\?.*?\bobjectType=exam\b.*$/;
-			const mustViewAds = /^https:\/\/azt-testbank-api\.azota\.vn\/api\/FrontExam\/MustViewAds(\?.*)?$/;
-
-			if (canAttemptExam.test(this._url)) {
-				console.log(`✅ Catched the endpoint, overriding to can attempt exam...`);
-				console.log(`Current URL:`, this._url);
-
-				const body = this.responseText;
-				const data = JSON.parse(body);
-
+	const handlers = [
+		{
+			pattern: /^https?:\/\/aiapi\.azota\.vn\/ai\/api\/v1\/student-practice\/can-attempt-exam/,
+			execute: (data) => {
 				data.value = true;
-				data['changedBy'] = "amoguslmao.";
-
-				this._fakeResponseText = JSON.stringify(data);
-			}
-			else if (checkVipObject.test(this._url)) {
-				console.log(`✅ Catched the endpoint, overriding to make user become VIP...`);
-				console.log(`Current URL: ${this._url}`);
-
-				const body = this.responseText;
-				const data = JSON.parse(body);
-
+			},
+		},
+		{
+			pattern: /^https:\/\/azt-testbank-api\.azota\.vn\/api\/FrontVip\/CheckVipObject\?.*?\bobjectType=exam\b.*$/,
+			execute: (data) => {
 				data.data = true;
-				data["changedBy"] = "amoguslmao.";
-
-				this._fakeResponseText = JSON.stringify(data);
-			}
-			else if (mustViewAds.test(this._url)) {
-				console.log(`✅ Catched the endpoint, overriding to disable ads...`);
-				console.log(`Current URL: ${this._url}`);
-
-				const body = this.responseText;
-				const data = JSON.parse(body);
-
+			},
+		},
+		{
+			pattern: /^https:\/\/azt-testbank-api\.azota\.vn\/api\/FrontExam\/MustViewAds(\?.*)?$/,
+			execute: (data) => {
 				data.data = false;
-				data["changedBy"] = "amoguslmao.";
+			},
+		},
+	];
 
-				this._fakeResponseText = JSON.stringify(data);
-			}
-		});
+	function modifyResponse(xhr) {
+		if (xhr.readyState !== XMLHttpRequest.DONE) return;
 
-		return origSend.apply(this, arguments);
+		const handler = handlers.find((h) => h.pattern.test(xhr._url));
+		if (!handler) return;
+
+		console.log(`✅ Overriding: ${xhr._url}`);
+
+		const data = JSON.parse(xhr.responseText);
+		handler.execute(data);
+
+		data.changedBy = "amoguslmao.";
+		xhr._fakeResponseText = JSON.stringify(data);
+
+		console.log("📃 Overrode data:", data);
+	}
+
+	function initBypassListener(xhr) {
+		if (xhr.__bypassListenerAdded) return;
+		xhr.__bypassListenerAdded = true;
+		xhr.addEventListener("readystatechange", () => modifyResponse(xhr));
+	}
+
+	const originalOpen = XMLHttpRequest.prototype.open;
+	XMLHttpRequest.prototype.open = function (method, url) {
+		this._url = url;
+		initBypassListener(this);
+		return originalOpen.apply(this, arguments);
 	};
 
-	const origGetResponseText = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'responseText').get;
-	Object.defineProperty(XMLHttpRequest.prototype, 'responseText', {
+	const originalSend = XMLHttpRequest.prototype.send;
+	XMLHttpRequest.prototype.send = function () {
+		return originalSend.apply(this, arguments);
+	};
+
+	const origResponseTextGetter = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, "responseText").get;
+	Object.defineProperty(XMLHttpRequest.prototype, "responseText", {
 		get: function () {
-			if (this._fakeResponseText !== undefined) return this._fakeResponseText;
-			return origGetResponseText.call(this);
+			return this._fakeResponseText ?? origResponseTextGetter.call(this);
 		},
 	});
 
-	const origGetResponse = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'response').get;
-	Object.defineProperty(XMLHttpRequest.prototype, 'response', {
-		get() {
-			if (this._fakeResponseText !== undefined) {
-				return JSON.parse(this._fakeResponseText);
-			}
-			return origGetResponse.call(this);
-		}
+	const origResponseGetter = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, "response").get;
+	Object.defineProperty(XMLHttpRequest.prototype, "response", {
+		get: function () {
+			return this._fakeResponseText ? JSON.parse(this._fakeResponseText) : origResponseGetter.call(this);
+		},
 	});
-
 })();
